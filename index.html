@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Genius AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f3f6fb;color:#172033}
+header{background:#101827;color:white;text-align:center;padding:30px}
+header h1{margin:0}
+header p{color:#cbd5e1}
+main{max-width:900px;margin:25px auto;padding:0 15px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tool-button{padding:15px;border:1px solid #ddd;border-radius:10px;background:white;font-weight:bold;cursor:pointer}
+.tool-button.active{background:#2563eb;color:white}
+.panel{display:none;background:white;padding:22px;margin-top:20px;border-radius:12px}
+.panel.active{display:block}
+label{display:block;font-weight:bold;margin:15px 0 7px}
+input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+.action{margin-top:16px;padding:12px 20px;background:#2563eb;color:white;border:0;border-radius:8px;font-size:16px;cursor:pointer}
+.result{margin-top:15px;padding:14px;background:#eff6ff;border-radius:8px;line-height:1.7}
+.download{display:inline-block;margin-top:12px;padding:10px;background:#15803d;color:white;text-decoration:none;border-radius:7px}
+.preview{display:block;max-width:100%;max-height:300px;margin-top:15px}
+footer{text-align:center;padding:25px;color:#64748b}
+</style>
+</head>
+<body>
+<header>
+<h1>All Genius AI</h1>
+<p>Everyday Tools. Made Simple.</p>
+</header>
+<main>
+<div class="tools">
+<button class="tool-button active" data-target="age">Age Calculator</button>
+<button class="tool-button" data-target="percentage">Percentage</button>
+<button class="tool-button" data-target="converter">Unit Converter</button>
+<button class="tool-button" data-target="resizer">Photo Resizer</button>
+<button class="tool-button" data-target="compressor">Image Compressor</button>
+</div>
+
+<section class="panel active" id="age">
+<h2>Age Calculator</h2>
+<label>Date of Birth</label>
+<input type="date" id="birthDate">
+<button class="action" onclick="calculateAge()">Calculate Age</button>
+<div class="result" id="ageResult">Your age will appear here.</div>
+</section>
+
+<section class="panel" id="percentage">
+<h2>Percentage Calculator</h2>
+<label>Your Number</label>
+<input type="number" id="part" placeholder="45">
+<label>Total Number</label>
+<input type="number" id="total" placeholder="100">
+<button class="action" onclick="calculatePercentage()">Calculate</button>
+<div class="result" id="percentageResult">Your result will appear here.</div>
+</section>
+
+<section class="panel" id="converter">
+<h2>Unit Converter</h2>
+<label>Conversion Type</label>
+<select id="unitType" onchange="updateUnits()">
+<option value="length">Length</option>
+<option value="weight">Weight</option>
+<option value="temperature">Temperature</option>
+</select>
+<label>Enter Value</label>
+<input type="number" id="unitValue">
+<label>From</label>
+<select id="fromUnit"></select>
+<label>To</label>
+<select id="toUnit"></select>
+<button class="action" onclick="convertUnit()">Convert</button>
+<div class="result" id="unitResult">Your result will appear here.</div>
+</section>
+
+<section class="panel" id="resizer">
+<h2>Photo Resizer</h2>
+<label>Choose Photo</label>
+<input type="file" id="resizeFile" accept="image/*">
+<label>Width (pixels)</label>
+<input type="number" id="resizeWidth" value="800" min="1">
+<label>Height (pixels)</label>
+<input type="number" id="resizeHeight" value="800" min="1">
+<button class="action" onclick="resizeImage()">Resize Photo</button>
+<div class="result" id="resizeResult">Your resized photo will appear here.</div>
+</section>
+
+<section class="panel" id="compressor">
+<h2>Image Compressor</h2>
+<label>Choose Photo</label>
+<input type="file" id="compressFile" accept="image/*">
+<label>Image Quality: <span id="qualityValue">70%</span></label>
+<input type="range" id="quality" min="10" max="100" value="70" oninput="document.getElementById('qualityValue').textContent=this.value+'%'">
+<button class="action" onclick="compressImage()">Compress Image</button>
+<div class="result" id="compressResult">Your compressed image will appear here.</div>
+</section>
+</main>
+<footer>© <span id="year"></span> All Genius AI</footer>
+
+<script>
+document.getElementById("year").textContent=new Date().getFullYear();
+
+document.querySelectorAll(".tool-button").forEach(button=>{
+button.addEventListener("click",()=>{
+document.querySelectorAll(".tool-button").forEach(b=>b.classList.remove("active"));
+document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+button.classList.add("active");
+document.getElementById(button.dataset.target).classList.add("active");
+});
+});
+
+function calculateAge(){
+const v=document.getElementById("birthDate").value;
+const r=document.getElementById("ageResult");
+if(!v){r.textContent="Please enter your date of birth.";return;}
+const b=new Date(v+"T00:00:00"),t=new Date();
+t.setHours(0,0,0,0);
+if(b>t){r.textContent="Date cannot be in the future.";return;}
+let y=t.getFullYear()-b.getFullYear(),m=t.getMonth()-b.getMonth(),d=t.getDate()-b.getDate();
+if(d<0){m--;d+=new Date(t.getFullYear(),t.getMonth(),0).getDate();}
+if(m<0){y--;m+=12;}
+r.textContent=`Your age is ${y} years, ${m} months and ${d} days.`;
+}
+
+function calculatePercentage(){
+const a=document.getElementById("part").value,b=document.getElementById("total").value,r=document.getElementById("percentageResult");
+if(a===""||b===""){r.textContent="Enter both numbers.";return;}
+if(Number(b)===0){r.textContent="Total cannot be zero.";return;}
+r.textContent="Result: "+(Number(a)/Number(b)*100).toFixed(2)+"%";
+}
+
+const units={
+length:{Meter:1,Kilometer:1000,Centimeter:.01,Millimeter:.001,Mile:1609.344,Foot:.3048,Inch:.0254},
+weight:{Kilogram:1,Gram:.001,Milligram:.000001,Pound:.45359237,Ounce:.0283495,Tonne:1000},
+temperature:{Celsius:1,Fahrenheit:1,Kelvin:1}
+};
+
+function updateUnits(){
+const names=Object.keys(units[document.getElementById("unitType").value]);
+const f=document.getElementById("fromUnit"),t=document.getElementById("toUnit");
+f.innerHTML="";t.innerHTML="";
+names.forEach((n,i)=>{f.add(new Option(n,n));t.add(new Option(n,n));if(i===1)t.selectedIndex=1;});
+}
+
+function convertUnit(){
+const type=document.getElementById("unitType").value;
+const input=document.getElementById("unitValue");
+const r=document.getElementById("unitResult");
+if(input.value===""){r.textContent="Enter a value.";return;}
+const v=Number(input.value),f=document.getElementById("fromUnit").value,t=document.getElementById("toUnit").value;
+let answer;
+if(type==="temperature"){
+let c=v;
+if(f==="Fahrenheit")c=(v-32)*5/9;
+if(f==="Kelvin")c=v-273.15;
+answer=c;
+if(t==="Fahrenheit")answer=c*9/5+32;
+if(t==="Kelvin")answer=c+273.15;
+}else answer=v*units[type][f]/units[type][t];
+r.textContent=`${v} ${f} = ${Number(answer.toFixed(6))} ${t}`;
+}
+
+function loadImage(file){
+return new Promise((resolve,reject)=>{
+if(!file||!file.type.startsWith("image/")){reject(Error("Please select a valid image."));return;}
+const url=URL.createObjectURL(file),img=new Image();
+img.onload=()=>resolve({img,url});
+img.onerror=()=>{URL.revokeObjectURL(url);reject(Error("Could not open image."));};
+img.src=url;
+});
+}
+
+async function resizeImage(){
+const file=document.getElementById("resizeFile").files[0];
+const w=Number(document.getElementById("resizeWidth").value),h=Number(document.getElementById("resizeHeight").value);
+const r=document.getElementById("resizeResult");
+if(!file){r.textContent="Please choose a photo.";return;}
+if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>10000||h>10000){r.textContent="Enter valid dimensions.";return;}
+r.textContent="Resizing...";
+try{
+const {img,url}=await loadImage(file),c=document.createElement("canvas");
+c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
+c.toBlob(blob=>{
+URL.revokeObjectURL(url);
+if(!blob){r.textContent="Could not resize image.";return;}
+const output=URL.createObjectURL(blob);
+r.innerHTML=`Resized to ${w} × ${h} pixels.<br><a class="download" href="${output}" download="resized-photo.png">Download Photo</a><img class="preview" src="${output}" alt="Resized photo">`;
+},"image/png");
+}catch(e){r.textContent=e.message;}
+}
+
+async function compressImage(){
+const file=document.getElementById("compressFile").files[0];
+const q=Number(document.getElementById("quality").value)/100;
+const r=document.getElementById("compressResult");
+if(!file){r.textContent="Please choose a photo.";return;}
+r.textContent="Compressing...";
+try{
+const {img,url}=await loadImage(file),c=document.createElement("canvas");
+c.width=img.naturalWidth;c.height=img.naturalHeight;
+c.getContext("2d").drawImage(img,0,0);
+c.toBlob(blob=>{
+URL.revokeObjectURL(url);
+if(!blob){r.textContent="Could not compress image.";return;}
+const output=URL.createObjectURL(blob);
+const before=(file.size/1024).toFixed(1),after=(blob.size/1024).toFixed(1);
+const saved=Math.max(0,(1-blob.size/file.size)*100).toFixed(1);
+r.innerHTML=`Original: ${before} KB<br>Compressed: ${after} KB<br>Reduction: ${saved}%<br><a class="download" href="${output}" download="compressed-image.jpg">Download Compressed Image</a><img class="preview" src="${output}" alt="Compressed image">`;
+},"image/jpeg",q);
+}catch(e){r.textContent=e.message;}
+}
+updateUnits();
+</script>
+</body>
+</html>
